@@ -1,14 +1,22 @@
-export const VALID_WORDS:readonly string[] = [
-    "about",
-  "other",
-  "which",
-  "their",
-  "would",
-  "there",
-  "could",
-  "first",
-  "after",
-  "these",
+import englishWords from 'an-array-of-english-words'
+
+
+
+
+// NOTE: These are word which are valid to be guessed by User.
+export const VALID_WORDS: string[] = englishWords.filter((word: string) => {
+  if (word.length === 5) {
+    return true
+  }
+  return false
+
+    ;
+
+})
+
+
+// NOTE : These are selected by system to be guessed by user
+export const TARGET_WORDS: readonly string[] = [
   "react",
   "state",
   "props",
@@ -17,22 +25,6 @@ export const VALID_WORDS:readonly string[] = [
   "style",
   "class",
   "mount",
-  "render",
-  "scope",
-  // Add more 5-letter words...
-] as const;
-
-// NOTE : These are selected by system to be guessed by user
-export const TARGET_WORDS:readonly string[] =[
-"react",
-  "state",
-  "props",
-  "hooks",
-  "event",
-  "style",
-  "class",
-  "mount",
-  "render",
   "scope",
   "array",
   "async",
@@ -44,8 +36,8 @@ export const TARGET_WORDS:readonly string[] =[
   "error",
   "false",
   "fetch",
-  // Add more target words...
 ] as const;
 
-export type VaildWord = typeof VALID_WORDS[number]
+export type VaildWord = string
+
 export type TargetWord = (typeof TARGET_WORDS)[number];
