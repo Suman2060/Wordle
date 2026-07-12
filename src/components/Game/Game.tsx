@@ -16,6 +16,7 @@ export default function GameComponent() {
     newGame,
     targetWord,
     isRevealing,
+    currentAttempt,
   } = useWordle();
 
   // BUG FIX: wrap handleKeyPress in useCallback so Keyboard's useEffect
@@ -80,7 +81,7 @@ export default function GameComponent() {
       <Board
         guesses={guesses}
         currentGuess={currentGuess}
-        currentAttempt={guesses.length}
+        currentAttempt={currentAttempt}
         isRevealing={isRevealing}
       />
 

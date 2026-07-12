@@ -33,7 +33,6 @@ export enum KeyState {
 // Renamed from SalesData to GameConfig (correct name)
 export interface GameConfig {
     WORD_LENGTH: number;
-    KEY_ATTEMPTS: number;
     MAX_ATTEMPTS: number;
     KEYBOARD_ROWS: string[][];
 }

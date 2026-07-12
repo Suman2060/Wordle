@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { GAME_CONFIG } from "../../utils/constants";
 import { GameGuess, TileState } from "../../types/games";
 

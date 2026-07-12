@@ -2,7 +2,6 @@ import { GameConfig } from "../types/games";
 
 export const GAME_CONFIG:GameConfig ={
     WORD_LENGTH:5,
-    KEY_ATTEMPTS: 6,
     MAX_ATTEMPTS:6,
     KEYBOARD_ROWS: [
     ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],

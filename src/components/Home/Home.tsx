@@ -9,7 +9,7 @@ export default function Home({ onStartGame }: HomeProps) {
     <div className="min-h-screen flex items-center justify-center bg-white-900 px-4">
       <div className="w-full max-w-md rounded-2xl bg-blue-600 p-8 shadow-2xl text-center">
         <h1 className="mb-4 text-5xl font-extrabold text-white tracking-wide">
-          Wordle@
+          Wordle
         </h1>
 
         <p className="mb-8 text-lg text-gray-300">
