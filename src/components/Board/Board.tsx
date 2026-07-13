@@ -24,7 +24,6 @@ export default function Board({
         for (let i = 0; i < maxLength; i++) {
             let letter = '';
             let state = TileState.EMPTY;
-            //NOTE : This whether it is returning a string or else.
             if (typeof guess === 'string') {
                 letter = guess[i] || '';
                 state = letter ? TileState.FILLED : TileState.EMPTY;
@@ -38,7 +37,7 @@ export default function Board({
                     key={`${rowIndex}-${i}`}
                     letter={letter}
                     state={state}
-                    delay={isRevealing && isCurrentRow ? i * FLIP_ANIMATION_DELAY : 0}
+                    delay={isRevealing && rowIndex === currentAttempt ? i * FLIP_ANIMATION_DELAY : 0}
                     isRevealing={isRevealing && rowIndex === currentAttempt}
                 />
             );
@@ -57,13 +56,10 @@ export default function Board({
 
         for (let rowIndex = 0; rowIndex < GAME_CONFIG.MAX_ATTEMPTS; rowIndex++) {
             if (rowIndex < guesses.length) {
-                // This row is a completed gu   
                 rows.push(createRow(guesses[rowIndex], false, rowIndex));
             } else if (rowIndex === guesses.length) {
-                // This row is where the user is currently typing
                 rows.push(createRow(currentGuess, true, rowIndex));
             } else {
-                // This row is empty (not reached yet)
                 rows.push(createRow('', false, rowIndex));
             }
         }

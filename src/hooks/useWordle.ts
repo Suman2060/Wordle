@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { GameGuess, GameState } from "../types/games";
 import { checkGuess, createGameGuess, getRandomWord, isGameWon, isValidWord } from "../utils/gameLogic";
-import { GAME_CONFIG } from "../utils/constants";
+import { GAME_CONFIG, ANIMATION_DURATION, FLIP_ANIMATION_DELAY } from "../utils/constants";
 
 interface UseWordleReturn {
   targetWord: string;
@@ -14,6 +14,7 @@ interface UseWordleReturn {
   removeLetter: () => void;
   submitGuess: () => void;
   newGame: () => void;
+  currentAttempt: number;
 }
 
 export const useWordle = (): UseWordleReturn => {
@@ -23,6 +24,8 @@ export const useWordle = (): UseWordleReturn => {
   const [gameState, setGameState] = useState<GameState>(GameState.PLAYING);
   const [error, setError] = useState<string>("");
   const [isRevealing, setIsRevealing] = useState<boolean>(false);
+  const [currentAttempt, setCurrentAttempt] = useState<number>(0);
+  const lastRevealIndexRef = useRef<number | null>(null);
 
   const newGame = useCallback(() => {
     setTargetWord(getRandomWord());
@@ -31,15 +34,19 @@ export const useWordle = (): UseWordleReturn => {
     setGameState(GameState.PLAYING);
     setError("");
     setIsRevealing(false);
+    setCurrentAttempt(0);
+    lastRevealIndexRef.current = null;
   }, []);
 
   // Initialize game on first load
   useEffect(() => {
     newGame();
-  }, []);
+   
+  }, [newGame]);
 
   const addLetter = useCallback(
     (letter: string) => {
+      if (isRevealing) return;
       if (
         currentGuess.length < GAME_CONFIG.WORD_LENGTH &&
         gameState === GameState.PLAYING
@@ -47,48 +54,79 @@ export const useWordle = (): UseWordleReturn => {
         setCurrentGuess((prev) => prev + letter.toLowerCase());
       }
     },
-    [currentGuess.length, gameState],
+    [currentGuess.length, gameState, isRevealing],
   );
 
   const removeLetter = useCallback(() => {
+    if (isRevealing || gameState !== GameState.PLAYING) return;
     setCurrentGuess((prev) => prev.slice(0, -1));
-  }, []);
-
+  }, [isRevealing, gameState]);
+// NOTE: It check 
   const submitGuess = useCallback(() => {
+    if (isRevealing || gameState !== GameState.PLAYING) {
+      return;
+    }
+
     if (currentGuess.length !== GAME_CONFIG.WORD_LENGTH) {
       setError("Word must be 5 letters long");
-      setTimeout(() => setError(""), 2000);
-      return;
+       return;
     }
 
     if (!isValidWord(currentGuess)) {
       setError("Not a valid word");
-      setTimeout(() => setError(""), 2000);
       return;
     }
 
-    setIsRevealing(true);
+
+
+
+    // Score the guess immediately so the board can render colored tiles while
+    // the flip animation runs. Mark the row as revealing and clear state
+    // after the animation duration.
+    const submitted = currentGuess;
+    const guessStates = checkGuess(submitted, targetWord);
+    const newGuess = createGameGuess(submitted, guessStates);
+
     setError("");
+    setIsRevealing(true);
 
-    // Simulate flip animation delay before updating state
+    // Append the scored guess and record its index for the reveal lifecycle.
+    setGuesses((prev) => {
+      const nextIndex = prev.length;
+      lastRevealIndexRef.current = nextIndex;
+      setCurrentAttempt(nextIndex);
+      return [...prev, newGuess];
+    });
+
+    // Clear the typed guess immediately so it doesn't render below the
+    // revealed row while the animation runs.
+    setCurrentGuess("");
+
+    // Compute animation duration deterministically instead of a magic number.
+    const revealDuration = ANIMATION_DURATION + FLIP_ANIMATION_DELAY * GAME_CONFIG.WORD_LENGTH;
+
     setTimeout(() => {
-      const guessStates = checkGuess(currentGuess, targetWord);
-      const newGuess = createGameGuess(currentGuess, guessStates);
+      const revealIndex = lastRevealIndexRef.current ?? 0;
 
-      setGuesses((prev) => {
-        const updatedGuesses = [...prev, newGuess];
-        if (isGameWon(currentGuess, targetWord)) {
-          setGameState(GameState.WIN);
-        } else if (updatedGuesses.length >= GAME_CONFIG.MAX_ATTEMPTS) {
-          setGameState(GameState.LOSS);
-        }
-        return updatedGuesses;
-      });
-      setCurrentGuess("");
+      // Decide win/loss after the reveal completes so the modal doesn't
+      // interrupt the animation.
+      if (isGameWon(submitted, targetWord)) {
+        setGameState(GameState.WIN);
+      } else if (revealIndex + 1 >= GAME_CONFIG.MAX_ATTEMPTS) {
+        setGameState(GameState.LOSS);
+      }
+
       setIsRevealing(false);
-    }, 1000);
-  }, [currentGuess, targetWord, guesses.length]);
+      lastRevealIndexRef.current = null;
+    }, revealDuration);
+  }, [currentGuess, targetWord, gameState, isRevealing]);
 
+      useEffect( ()=>{
+      if(!error) return
+      
+      const timer = setTimeout(()=> setError(""),2000)
+      return clearTimeout(timer)
+    },[error])
 
 
   return {
@@ -102,5 +140,6 @@ export const useWordle = (): UseWordleReturn => {
     removeLetter,
     submitGuess,
     newGame,
+    currentAttempt,
   };
 };
